@@ -8,11 +8,11 @@ const int Channel::kReadEvent = EPOLLIN | EPOLLRDHUP;   // 关注可读 + 对端
 const int Channel::kWriteEvent = EPOLLOUT;
 
 Channel::Channel(EventLoop* loop, int fd)
-    : m_loop_(loop)
-    , m_fd_(fd)
-    , m_events_(0)
-    , m_revents_(0)
-    , m_index_(-1)
+    : loop_(loop)
+    , fd_(fd)
+    , events_(0)
+    , revents_(0)
+    , index_(-1)
 {
 
 }
@@ -23,29 +23,29 @@ Channel::~Channel()
 void Channel::handleEvent()
 {
     // 单线程情况下的处理
-    if((m_revents_ & EPOLLHUP) && !(m_revents_ & EPOLLIN))
+    if((revents_ & EPOLLHUP) && !(revents_ & EPOLLIN))
     {
-        if(m_closeCallback_) m_closeCallback_();
+        if(closeCallback_) closeCallback_();
     }
-    if(m_revents_ & EPOLLERR)
+    if(revents_ & EPOLLERR)
     {
-        if(m_errorCallback_) m_errorCallback_();
+        if(errorCallback_) errorCallback_();
     }
-    if(m_revents_ & (EPOLLIN | EPOLLPRI | EPOLLRDHUP))
+    if(revents_ & (EPOLLIN | EPOLLPRI | EPOLLRDHUP))
     {
-        if(m_readCallback_) m_readCallback_();
+        if(readCallback_) readCallback_();
     }
-    if(m_revents_ & EPOLLOUT)
+    if(revents_ & EPOLLOUT)
     {
-        if(m_writeCallback_) m_writeCallback_();
+        if(writeCallback_) writeCallback_();
     }
 }
 
 void Channel::remove()
 {
-    m_loop_->removeChannel(this);
+    loop_->removeChannel(this);
 }
 void Channel::update()
 {
-    m_loop_->updateChannel(this);
+    loop_->updateChannel(this);
 }
