@@ -7,9 +7,16 @@
 #include <netinet/in.h>
 #include <cstdint>
 
-class EventLoop;
-class TcpConnection;
-class Acceptor;
+// 需要包含 Acceptor.h，因为使用了 std::unique_ptr<Acceptor>
+// std::unique_ptr 的析构函数需要完整类型
+#include "Acceptor.h"
+
+// 需要包含 TcpConnection.h，因为用户回调函数中需要使用 TcpConnection 的方法
+// MessageCallback 的参数类型是 TcpConnectionPtr，用户需要调用其方法
+#include "TcpConnection.h"
+
+// 需要包含 EventLoop.h，因为用户代码中通常需要创建 EventLoop 对象
+#include "EventLoop.h"
 
 class TcpServer{
     using TcpConnectionPtr = std::shared_ptr<TcpConnection>;

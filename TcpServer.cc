@@ -1,7 +1,4 @@
 #include "TcpServer.h"
-#include "Acceptor.h"
-#include "TcpConnection.h"
-#include "EventLoop.h"
 
 // 以下头文件是 .cc 实现文件特有的，不在 .h 中
 #include <arpa/inet.h>  // 用于 inet_addr()
