@@ -9,7 +9,7 @@ const int kPollTimeMs = 10000;
 EventLoop::EventLoop()
     : looping_(false)
     , quit_(false)
-    , threadId_(gettid())
+    , threadId_(std::this_thread::get_id())
     , poller_(std::make_unique<Poller>(this))
     , activeChannels_()
 {

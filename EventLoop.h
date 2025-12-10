@@ -3,8 +3,7 @@
 #include <vector>
 #include <memory>
 #include <atomic>
-#include <unistd.h>
-#include <sys/syscall.h>
+#include <thread>
 
 class Channel;
 class Poller;
@@ -34,12 +33,12 @@ public:
     bool isInLoopThread() const { return threadId_ == gettid(); }
 
 private:
-    // 获取当前线程ID（Linux系统调用）
-    static pid_t gettid() { return static_cast<pid_t>(::syscall(SYS_gettid)); }
+    // 获取当前线程ID（使用 std::thread::id）
+    static std::thread::id gettid() { return std::this_thread::get_id(); }
 
     std::atomic_bool looping_;      // 是否正在循环
     std::atomic_bool quit_;         // 是否退出
-    const pid_t threadId_;          // 当前loop的线程id
+    const std::thread::id threadId_; // 当前loop的线程id
     std::unique_ptr<Poller> poller_; // poller对象
     ChannelList activeChannels_;     // 当前有事件发生的channel列表
 };
