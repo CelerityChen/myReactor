@@ -13,6 +13,8 @@
 
 #include "TcpServer.h"
 #include <iostream>
+#include <thread>
+#include <chrono>
 
 /**
  * @brief 消息处理回调函数
@@ -21,7 +23,7 @@
  */
 void onMessage(std::shared_ptr<TcpConnection> conn, const std::string& message)
 {
-    std::cout << "Received from fd " << conn->fd() << ": " << message;
+    std::cout << "Received from fd " << conn->getFd() << ": " << message;
     
     // 回显消息（原样返回）
     conn->send(message);
@@ -38,6 +40,9 @@ int main()
     
     // 创建 TCP 服务器，监听 0.0.0.0:8000
     TcpServer server(&loop, "0.0.0.0", 8000);
+
+    // 设置 4 各工作线程（4个 SubLoop）
+    server.setNumThreads(4);
     
     // 设置消息回调（回显功能）
     server.setMessageCallback(onMessage);
@@ -49,9 +54,19 @@ int main()
     std::cout << "Waiting for connections..." << std::endl;
     std::cout << std::endl;
     
+    std::thread quitThread([&loop](){
+        std::this_thread::sleep_for(std::chrono::seconds(10));
+        std::cout << "[QuitThread] calling loop.quit()..." << std::endl;
+        loop.quit();
+    });
+
     // 运行事件循环（阻塞调用）
     loop.loop();
-    
+
+    std::cout << "[MainThread] loop.loop() returned" << std::endl;
+    quitThread.join();
+
+    std::cout << "Server shutdown complete" << std::endl;
     return 0;
 }
 
