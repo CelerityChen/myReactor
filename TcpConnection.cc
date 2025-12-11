@@ -38,8 +38,17 @@ TcpConnection::~TcpConnection()
 
 void TcpConnection::connectEstablished()
 {
+    // 设置 tie，确保在回调执行时 TcpConnection 对象不会被销毁
+    channel_->tie(shared_from_this());
+    
     // 启用读事件监听
     channel_->enableReading();
+
+    // 调用连接建立回调
+    if(connectionCallback_)
+    {
+        connectionCallback_(shared_from_this());
+    }
 
     std::cout << "Connection established, fd = " << sockfd_
               << ", from " << inet_ntoa(clientAddr_.sin_addr) 
@@ -92,9 +101,17 @@ void TcpConnection::send(const std::string& message)
 
 void TcpConnection::close()
 {
-    if(!disconnected_)
+    // 确保在正确的线程中执行
+    if(loop_->isInLoopThread())
     {
-        handleClose();
+        if(!disconnected_)
+        {
+            handleClose();
+        }
+    }
+    else
+    {
+        loop_->runInLoop(std::bind(&TcpConnection::close, shared_from_this()));
     }
 }
 
